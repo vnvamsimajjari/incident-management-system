@@ -14,7 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
 
 @Service
 @RequiredArgsConstructor
@@ -65,7 +69,16 @@ public class IncidentServiceImpl implements IncidentService {
     public Page<IncidentResponse> getAllIncidents(
             Status status, Priority priority, Boolean breached, Pageable pageable) {
 
-        return repository.findAll(pageable)
+        Specification<Incident> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isFalse(root.get("deleted")));
+            if (status != null) predicates.add(cb.equal(root.get("status"), status));
+            if (priority != null) predicates.add(cb.equal(root.get("priority"), priority));
+            if (breached != null) predicates.add(cb.equal(root.get("breached"), breached));
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return repository.findAll(spec, pageable)
                 .map(this::mapToResponse);
     }
 

@@ -3,24 +3,32 @@ package com.vamsi.incident_management.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
 
-    private final String SECRET =
-            "very-secure-very-secure-very-secure-very-secure";
+    @Value("${app.jwt.secret}")
+    private String secret;
+
+    @Value("${app.jwt.expiration-ms:3600000}")
+    private long expiration;
 
     private SecretKey key;
 
-    private final long EXPIRATION = 1000 * 60 * 60; // 1 hour
-
     @PostConstruct
     public void init() {
-        key = Keys.hmacShaKeyFor(SECRET.getBytes());
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) {
+            throw new IllegalStateException(
+                    "app.jwt.secret must be at least 32 bytes (set JWT_SECRET)");
+        }
+        key = Keys.hmacShaKeyFor(bytes);
     }
 
     public String generateToken(String username, String role) {
@@ -28,7 +36,7 @@ public class JwtUtil {
                 .subject(username)
                 .claim("role", role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION))
+                .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(key)
                 .compact();
     }

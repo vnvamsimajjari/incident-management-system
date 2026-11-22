@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Project ###
+uploads/
+.env
+error_log.txt
+
+src/main/frontend/generated/
+src/main/bundles/
+node_modules/
+vite.generated.ts
+error_log.txt

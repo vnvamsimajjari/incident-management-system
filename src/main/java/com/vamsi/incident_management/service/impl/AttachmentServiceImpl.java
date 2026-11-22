@@ -48,7 +48,10 @@ public class AttachmentServiceImpl implements AttachmentService {
 
             // Generate safe filename
             String originalName = file.getOriginalFilename();
-            String fileName = UUID.randomUUID() + "_" + originalName;
+            String safeName = originalName == null ? "file"
+                    : java.nio.file.Paths.get(originalName).getFileName().toString()
+                        .replaceAll("[^A-Za-z0-9._-]", "_");
+            String fileName = UUID.randomUUID() + "_" + safeName;
 
             // Save file to disk
             File destination = new File(uploadDir + fileName);
