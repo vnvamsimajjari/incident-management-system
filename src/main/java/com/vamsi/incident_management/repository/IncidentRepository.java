@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface IncidentRepository
         extends JpaRepository<Incident, Long>,
@@ -22,6 +23,10 @@ public interface IncidentRepository
     // ================= PAGINATION + FETCH OPTIMIZATION =================
     @EntityGraph(attributePaths = {"assignedTo"})
     Page<Incident> findAll(Specification<Incident> spec, Pageable pageable);
+
+    // ================= SINGLE INCIDENT (loads assigned user too) =================
+    @EntityGraph(attributePaths = {"assignedTo"})
+    Optional<Incident> findById(Long id);
 
     // ================= ACTIVE INCIDENTS =================
     @Query("""

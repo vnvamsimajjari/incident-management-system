@@ -6,6 +6,7 @@ import com.vamsi.incident_management.event.*;
 import com.vamsi.incident_management.exception.ResourceNotFoundException;
 import com.vamsi.incident_management.repository.*;
 import com.vamsi.incident_management.service.IncidentService;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
@@ -93,6 +94,7 @@ public class IncidentServiceImpl implements IncidentService {
 
     // ================= UPDATE INCIDENT =================
     @Override
+    @Transactional
     public IncidentResponse updateIncident(Long id, IncidentRequest request) {
 
         Incident incident = repository.findById(id)
@@ -106,8 +108,11 @@ public class IncidentServiceImpl implements IncidentService {
         return mapToResponse(repository.save(incident));
     }
 
+
+
     // ================= STATUS UPDATE =================
     @Override
+    @Transactional
     public IncidentResponse updateIncidentStatus(Long id, Status status) {
 
         Incident incident = repository.findById(id)
