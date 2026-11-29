@@ -13,6 +13,7 @@ import com.vamsi.incident_management.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,6 +27,7 @@ public class IncidentCommentService {
     private final UserRepository userRepository;
 
     // ================= ADD COMMENT =================
+    @Transactional
     public IncidentComment addComment(Long incidentId, CommentRequest request, String username) {
 
         if (incidentId == null) {
@@ -56,6 +58,7 @@ public class IncidentCommentService {
     }
 
     // ================= GET COMMENTS =================
+    @Transactional(readOnly = true)
     public List<CommentResponse> getCommentsByIncident(Long incidentId) {
 
         if (incidentId == null) {
