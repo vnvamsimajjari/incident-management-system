@@ -1,362 +1,504 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Incidents - IMS</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Incidents - IncidentIQ</title>
     <link rel="icon" href="data:,">
-
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/common.css">
+    <script defer src="/js/auth.js"></script>
+    <script defer src="/js/sidebar.js"></script>
     <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Page styles are local. Shared colors come from common.css. */
+        #sidebar nav a { justify-content: flex-start; }
+        #sidebar .logo svg { width: 30px; height: 30px; color: #5be0c4; }
+        .identity { padding: 14px 6px; border-top: 1px solid #2b394a; }
+        .identity strong { color: white; overflow-wrap: anywhere; }
+        #sidebar .profile button { padding: 10px; border: 0; border-radius: 8px; }
+        .lead, .filters, .pager, .page-actions { flex-wrap: wrap; }
+        .lead .btn { gap: 7px; white-space: nowrap; }
+        .filters { display: flex; align-items: end; gap: 14px; padding: 18px 20px; }
+        .filters label { display: grid; gap: 6px; color: var(--sub); font-size: 12px; }
+        .filters select, .pager select { color: var(--fg); background: var(--bg); }
+        .filters select { min-width: 140px; }
+        .filters .reset { margin-bottom: 3px; padding: 8px; color: var(--teal); }
+        .result { margin-left: auto; padding-bottom: 10px; font-weight: 600; }
+        .table .scroll { max-width: 100%; }
+        .scroll:focus-visible { outline-offset: -3px; }
+        .table th, .table td { padding: 15px 12px; }
+        .table th { font-size: 12px; font-weight: 600; }
+        .table th:first-child, .table td:first-child { padding-left: 20px; }
+        .table th:last-child, .table td:last-child { padding-right: 20px; }
+        .table td { vertical-align: middle; font-size: 13px; }
+        .table td.empty { padding: 44px 16px; white-space: normal; }
+        .table .incident-id { color: var(--teal); font-size: 12px; }
+        .table .incident-title { color: var(--fg); text-decoration: none; display: block; }
+        .table .incident-title:hover { text-decoration: underline; }
+        .table .incident-sub {
+            max-width: 32ch;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-
-        body {
-            font-family: Inter, Arial, sans-serif;
-            background: #0f172a;
-            color: #e2e8f0;
-        }
-
-        /* ================================
-           LAYOUT
-        ================================= */
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* ================================
-           SIDEBAR
-        ================================= */
-
-        .sidebar {
-            width: 240px;
-            background: #111827;
-            border-right: 1px solid #334155;
-            padding: 25px 18px;
-        }
-
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 35px;
-            color: white;
-        }
-
-        .sidebar a {
-            display: block;
-            text-decoration: none;
-            color: #94a3b8;
-            padding: 12px 14px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            transition: 0.2s;
-        }
-
-        .sidebar a:hover {
-            background: #1e293b;
-            color: white;
-        }
-
-        .sidebar .active {
-            background: #1e293b;
-            color: white;
-        }
-
-        /* ================================
-           MAIN
-        ================================= */
-
-        .main {
-            min-width: 0;
-            flex: 1;
-            padding: 28px;
-        }
-
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .page-title {
-            font-size: 28px;
-        }
-
-        /* ================================
-           BUTTONS
-        ================================= */
-
-        .btn-group {
-            display: flex;
-            gap: 12px;
-        }
-
-        .btn {
-            border: none;
-            padding: 11px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            color: white;
-            font-weight: 500;
-            transition: 0.2s;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .primary-btn {
-            background: #3b82f6;
-        }
-
-        .primary-btn:hover {
-            background: #2563eb;
-        }
-
-        .danger-btn {
-            background: #ef4444;
-        }
-
-        .danger-btn:hover {
-            background: #dc2626;
-        }
-
-        /* ================================
-           TABLE BOX
-        ================================= */
-
-        .table-container {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            background: #111827;
-            color: #94a3b8;
-            text-transform: uppercase;
-            font-size: 12px;
-            padding: 16px;
-            text-align: left;
-            border-bottom: 1px solid #334155;
-        }
-
-        td {
-            padding: 16px;
-            border-bottom: 1px solid #334155;
-        }
-
-        tr:hover {
-            background: #293548;
-        }
-
-        .empty {
-            text-align: center;
-            color: #64748b;
-            padding: 25px;
-        }
-
-        /* ================================
-           STATUS BADGES
-        ================================= */
-
-        .status,
-        .priority {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            display: inline-block;
-        }
-
-        .OPEN {
-            background: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
-        }
-
-        .IN_PROGRESS {
-            background: rgba(245, 158, 11, 0.15);
-            color: #f59e0b;
-        }
-
-        .RESOLVED {
-            background: rgba(34, 197, 94, 0.15);
-            color: #22c55e;
-        }
-
-        .CLOSED {
-            background: rgba(148, 163, 184, 0.15);
-            color: #94a3b8;
-        }
-
-        /* ================================
-           PRIORITY BADGES
-        ================================= */
-
-        .CRITICAL,
-        .HIGH {
-            background: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
-        }
-
-        .MEDIUM {
-            background: rgba(59, 130, 246, 0.15);
-            color: #3b82f6;
-        }
-
-        .LOW {
-            background: rgba(34, 197, 94, 0.15);
-            color: #22c55e;
-        }
-
-        /* ================================
-           ACTION BUTTONS
-        ================================= */
-
-        .action-btn {
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: bold;
-            color: white;
-        }
-
-        .start-btn {
-            background: #f59e0b;
-        }
-
-        .resolve-btn {
-            background: #22c55e;
-        }
-
-        .close-btn {
-            background: #64748b;
-        }
-
-        .action-btn:hover {
-            opacity: 0.9;
-        }
-
-        /* ================================
-           RESPONSIVE
-        ================================= */
-
-        @media(max-width: 1000px) {
-
-            .sidebar {
-                display: none;
+        .assignee { white-space: normal; overflow-wrap: anywhere; max-width: 140px; }
+        .table .action-group { gap: 6px; flex-wrap: nowrap; }
+        .table .action-group > * { padding: 8px 10px; font-size: 12px; }
+        .table .view-btn { text-decoration: none; }
+        .table .status.IN_PROGRESS { --accent: var(--violet); }
+        .table .mobile-label { display: none; }
+        .pager { padding: 15px 20px; border-top: 1px solid var(--line); }
+        .pager select, .pager .btn { font-size: 12px; padding: 8px 10px; }
+        .page-actions { gap: 9px; }
+        .page-actions span { font-size: 13px; }
+        #notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 9px; }
+        #notice:empty { display: none; }
+        #notice { color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+        #notice.error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+        .footnote { margin-top: 16px; color: var(--sub); font-size: 12px; line-height: 1.6; }
+        .table [aria-busy="true"] { opacity: .7; }
+        @media (max-width: 960px) {
+            .filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+            .filters select { width: 100%; min-width: 0; }
+            .filters .reset { justify-self: start; padding-left: 0; }
+            .result { grid-column: span 2; }
+            .table table, .table tbody { display: block; }
+            .table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
             }
-
-            .main {
-                padding: 20px;
+            .table tbody tr {
+                display: grid;
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                border-top: 1px solid var(--line);
+                padding: 18px;
+                gap: 14px;
             }
-
-            .page-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
+            .table tbody tr td {
+                min-width: 0;
+                max-width: none;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                padding: 0;
+                border: 0;
             }
-
-            table {
-                font-size: 14px;
-            }
+            .table tbody td:nth-child(2), .table tbody td:nth-child(8),
+            .table td[colspan] { grid-column: 1/-1; }
+            .table tbody td:nth-child(4) { grid-area: 1/2; justify-self: end; }
+            .table .incident-title { min-width: 0; max-width: none; font-size: 16px; }
+            .table .incident-sub { max-width: 100%; }
+            .table .mobile-label { display: block; margin-bottom: 5px; color: var(--sub); font-size: 11px; }
+            .table .action-group { flex-wrap: wrap; }
+            .table .action-group > * { flex: 1; padding: 10px; }
+            .table .completed-text { text-align: center; }
         }
-
+        @media (max-width: 590px) {
+            .filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 14px; }
+            .filters select { padding: 10px 5px; font-size: 12px; }
+            .filters .reset { justify-self: center; }
+            .result { margin: 0; padding: 0; }
+            .pager { padding: 14px; justify-content: center; }
+            .page-actions { justify-content: center; }
+            .lead h1 { font-size: 21px; }
+            .lead .btn { font-size: 12px; }
+        }
     </style>
 </head>
-
-<body>
-
-<div class="layout">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">IncidentIQ</div>
-
-        <a href="/pages/dashboard.html">Dashboard</a>
-        <a href="/pages/incidents.html" class="active" aria-current="page" data-list-title>Incidents</a>
-        <a href="/pages/create-incident.html">Create Incident</a>
-
-    </aside>
-
-    <!-- MAIN -->
-    <main class="main">
-
-        <!-- HEADER -->
-        <div class="page-header">
-
-            <h1 class="page-title" data-list-title>Incidents</h1>
-
-            <div class="btn-group">
-
-                <a href="/pages/create-incident.html"
-                   class="btn primary-btn">
-                    + Create Incident
-                </a>
-
-                <button class="btn danger-btn"
-                        onclick="logout()">
-                    Logout
-                </button>
-
+<body class="iq incidents">
+<aside id="sidebar" aria-label="Workspace">
+    <div class="logo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /> </svg><span>Incident<b>IQ</b></span></div>
+    <button type="button" data-sidebar-close hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> Close menu</button>
+    <nav aria-label="Primary">
+        <h3>Workspace</h3>
+        <a href="/pages/dashboard.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /> </svg> Dashboard</a>
+        <a href="/pages/incidents.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> </svg>
+            <span data-list-title>Incidents</span>
+        </a>
+        <a href="/pages/create-incident.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" /> </svg> Create incident</a>
+    </nav>
+    <div class="profile">
+        <div class="row identity">
+            <span id="currentAvatar" class="avatar" aria-hidden="true">–</span>
+            <div class="stack">
+                <strong id="currentUsername">Loading…</strong>
+                <small id="currentRole"></small>
             </div>
-
         </div>
-
-        <!-- TABLE -->
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Assigned To</th>
-                    <th>SLA</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-
-                <tbody id="incidentsTable">
-
-                <tr>
-                    <td colspan="8" class="empty">
-                        Loading incidents...
-                    </td>
-                </tr>
-
-                </tbody>
-
-            </table>
-
+        <button type="button" data-logout><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /> </svg> Log out</button>
+    </div>
+</aside>
+<div id="backdrop" aria-hidden="true"></div>
+<main>
+    <header class="between">
+        <div class="row">
+            <button class="tool" type="button" data-sidebar-toggle aria-label="Toggle navigation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> </svg></button>
+            <div class="row crumb"><small>Workspace</small><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /> </svg><b>Incidents</b></div>
         </div>
+        <div class="row">
+            <button class="tool" id="refresh" type="button" title="Refresh incidents" aria-label="Refresh incidents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /> </svg></button>
+            <button class="tool" type="button" data-theme-toggle aria-label="Change theme"></button>
+        </div>
+    </header>
+    <section aria-labelledby="pageTitle">
+        <div class="between lead">
+            <div>
+                <h1 id="pageTitle" data-list-title>Incidents</h1>
+                <p>Newest first · Updated <span id="updated">—</span></p>
+            </div>
+            <a class="btn primary" href="/pages/create-incident.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /> </svg> New incident</a>
+        </div>
+        <div id="notice" role="status" aria-live="polite"></div>
+        <article class="table" aria-label="Incident list">
+            <div class="filters" id="filters">
+                <label>Status
+                    <select id="status">
+                        <option value="">All statuses</option>
+                        <option value="OPEN">Open</option>
+                        <option value="IN_PROGRESS">In progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                </label>
+                <label>Priority
+                    <select id="priority">
+                        <option value="">All priorities</option>
+                        <option value="CRITICAL">Critical</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                    </select>
+                </label>
+                <label>SLA
+                    <select id="breached">
+                        <option value="">All records</option>
+                        <option value="true">Breached</option>
+                        <option value="false">Not flagged</option>
+                    </select>
+                </label>
+                <button class="reset" id="clear" type="button">Reset filters</button>
+                <span class="result" id="result" aria-live="polite"></span>
+            </div>
+            <div class="scroll" role="region" aria-label="Incidents table" tabindex="0">
+                <table aria-labelledby="pageTitle">
+                    <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Assigned to</th>
+                        <th scope="col">SLA</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="incidentsTable">
+                    <tr><td colspan="8" class="empty">Loading incidents…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pager between">
+                <label class="row"><small>Rows per page</small>
+                    <select id="size"><option>10</option><option>25</option><option>50</option></select>
+                </label>
+                <div class="page-actions row">
+                    <button type="button" class="btn" id="prev" disabled>Previous</button>
+                    <span id="pageInfo">—</span>
+                    <button type="button" class="btn" id="next" disabled>Next</button>
+                </div>
+            </div>
+        </article>
+        <p class="footnote">SLA shows the recorded breach flag, including past breaches. The dashboard counts active breaches only.</p>
+        <noscript>Enable JavaScript to load your incidents.</noscript>
+    </section>
+</main>
 
-    </main>
+<!-- This page owns its list requests. Do not also load the legacy incidents.js. -->
+<script>
+    (() => {
+        "use strict";
 
-</div>
+        const el = id => document.getElementById(id);
+        const table = el("incidentsTable");
+        const filters = ["status", "priority", "breached"];
+        const controls = [...filters, "size", "clear", "refresh"];
+        const actions = {
+            OPEN: ["Start", "IN_PROGRESS", "start-btn"],
+            IN_PROGRESS: ["Resolve", "RESOLVED", "resolve-btn"],
+            RESOLVED: ["Close", "CLOSED", "close-btn"]
+        };
+        const labels = {
+            OPEN: "Open", IN_PROGRESS: "In progress", RESOLVED: "Resolved", CLOSED: "Closed",
+            LOW: "Low", MEDIUM: "Medium", HIGH: "High", CRITICAL: "Critical"
+        };
+        let page = 0;
+        let pages = 0;
+        let busy = false;
+        let leaving = false;
 
-<!-- JS -->
-<script src="/js/auth.js"></script>
-<script src="../js/incidents.js"></script>
+        function readToken() {
+            try {
+                const value = localStorage.getItem("token")?.trim();
+                return value && value !== "undefined" && value !== "null" ? value : null;
+            } catch {
+                return null;
+            }
+        }
 
+        const session = readToken();
+
+        function leave(logout = false) {
+            if (leaving) return;
+            leaving = true;
+            table.replaceChildren();
+            if (logout) {
+                try { localStorage.removeItem("token"); } catch {}
+            }
+            if (!logout && readToken()) location.reload();
+            else location.replace("/pages/login.html");
+        }
+
+        function sameUser() {
+            if (leaving) return false;
+            if (session && session === readToken()) return true;
+            leave();
+            return false;
+        }
+
+        function node(tag, css, text) {
+            const element = document.createElement(tag);
+            if (css) element.className = css;
+            if (text != null) element.textContent = String(text);
+            return element;
+        }
+
+        function notice(text, error = false) {
+            el("notice").textContent = text;
+            el("notice").classList.toggle("error", error);
+        }
+
+        function lock(value) {
+            busy = value;
+            table.setAttribute("aria-busy", String(value));
+            controls.forEach(id => el(id).disabled = value);
+            el("prev").disabled = value || page === 0;
+            el("next").disabled = value || page + 1 >= pages;
+            table.querySelectorAll("button").forEach(button => button.disabled = value);
+        }
+
+        async function request(path, status) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
+            try {
+                const options = {
+                    method: status ? "PUT" : "GET",
+                    headers: { Authorization: "Bearer " + session, Accept: "application/json" },
+                    signal: controller.signal,
+                    cache: "no-store"
+                };
+                if (status) {
+                    options.headers["Content-Type"] = "application/json";
+                    options.body = JSON.stringify({ status });
+                }
+                const response = await fetch(path, options);
+                if (!sameUser()) throw new Error("Session changed");
+                if (response.status === 401) leave(true);
+                if (!response.ok) {
+                    const error = new Error("Request failed");
+                    error.status = response.status;
+                    throw error;
+                }
+                return status ? null : await response.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function empty(text) {
+            const row = node("tr");
+            const cell = node("td", "empty", text);
+            cell.colSpan = 8;
+            row.append(cell);
+            table.replaceChildren(row);
+        }
+
+        function badge(type, value) {
+            const valid = Object.hasOwn(labels, value);
+            return node("span", valid ? type + " " + value : type, valid ? labels[value] : "—");
+        }
+
+        function cell(row, label) {
+            const td = row.insertCell();
+            if (label) td.append(node("span", "mobile-label", label));
+            return td;
+        }
+
+        function render(items) {
+            if (!items.length) {
+                empty("No incidents found. Try changing the filters.");
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            for (const item of items) {
+                const id = String(item.id);
+                if (!/^[1-9][0-9]*$/.test(id)) throw new Error("Invalid incident ID");
+                const url = "/pages/incident-detail.html?id=" + id;
+                const row = node("tr");
+                row.append(node("td", "incident-id", "INC-" + id));
+                const title = node("a", "incident-title", item.title || "Untitled incident");
+                title.href = url;
+                cell(row).append(title, node("div", "incident-sub", item.description || "No description"));
+                cell(row, "Priority").append(badge("priority", item.priority));
+                cell(row).append(badge("status", item.status));
+                const owner = cell(row, "Assigned to");
+                owner.className = "assignee";
+                owner.append(item.assignedTo || "Unassigned");
+
+                const sla = cell(row, "SLA");
+                if (item.breached === true) sla.append(node("span", "status BREACHED", "Breached"));
+                else if (item.breached === false) sla.append(node("span", "status CLOSED", "Not flagged"));
+                else sla.append("—");
+
+                const date = item.createdAt ? new Date(item.createdAt) : null;
+                cell(row, "Created").append(date && !Number.isNaN(date.getTime())
+                    ? date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+                    : "—");
+
+                const group = node("div", "action-group");
+                const view = node("a", "view-btn", "View");
+                view.href = url;
+                view.setAttribute("aria-label", "View incident " + id);
+                group.append(view);
+                if (Object.hasOwn(actions, item.status)) {
+                    const [label, target, style] = actions[item.status];
+                    const button = node("button", "action-btn " + style, label);
+                    button.type = "button";
+                    button.dataset.id = id;
+                    button.setAttribute("aria-label", label + " incident " + id);
+                    button.addEventListener("click", () => update(id, target));
+                    group.append(button);
+                } else if (item.status === "CLOSED") {
+                    group.append(node("span", "completed-text", "Completed"));
+                }
+                cell(row).append(group);
+                fragment.append(row);
+            }
+            table.replaceChildren(fragment);
+        }
+
+        async function fetchPage() {
+            const size = Number(el("size").value);
+            const query = new URLSearchParams({ page, size, sort: "id,desc" });
+            for (const key of filters) {
+                if (el(key).value) query.set(key, el(key).value);
+            }
+            const data = await request("/api/incidents?" + query);
+            if (!sameUser()) return;
+            const info = data.page || data;
+            const items = data.content;
+            if (!Array.isArray(items) || !Number.isSafeInteger(info.totalElements)
+                || !Number.isSafeInteger(info.totalPages)) throw new Error("Invalid page");
+            pages = info.totalPages;
+            if (page > 0 && page >= pages) {
+                page = Math.max(0, pages - 1);
+                return fetchPage();
+            }
+            render(items);
+            const start = page * size;
+            el("result").textContent = items.length
+                ? (start + 1) + "–" + (start + items.length) + " of " + info.totalElements
+                : "0 incidents";
+            el("pageInfo").textContent = pages ? "Page " + (page + 1) + " of " + pages : "No pages";
+            el("updated").textContent = new Date().toLocaleTimeString();
+        }
+
+        function failed(error) {
+            page = 0;
+            pages = 0;
+            empty(error.status === 403 ? "Access denied." : "Could not load incidents. Use Refresh to retry.");
+            el("pageInfo").textContent = "—";
+            el("result").textContent = "";
+            el("updated").textContent = "—";
+        }
+
+        async function load(target = page, automatic = false) {
+            if (busy || !sameUser()) return;
+            page = target;
+            lock(true);
+            if (!automatic) notice("");
+            try {
+                await fetchPage();
+            } catch (error) {
+                if (!leaving) failed(error);
+            } finally {
+                lock(false);
+            }
+        }
+
+        async function update(id, status) {
+            if (busy || !sameUser()) return;
+            lock(true);
+            notice("");
+            try {
+                await request("/api/incidents/" + id + "/status", status);
+                notice("INC-" + id + " updated to " + labels[status] + ".");
+            } catch (error) {
+                if (leaving) return;
+                notice(error.status === 403 ? "You cannot update this incident."
+                    : "Could not confirm the update. Check the current status before retrying.", true);
+            } finally {
+                if (!leaving) {
+                    try { await fetchPage(); } catch (error) { failed(error); }
+                }
+                lock(false);
+            }
+        }
+
+        document.querySelector("[data-logout]").addEventListener("click", () => leave(true));
+        el("refresh").addEventListener("click", () => load());
+        el("prev").addEventListener("click", () => load(Math.max(0, page - 1)));
+        el("next").addEventListener("click", () => load(page + 1));
+        for (const key of [...filters, "size"]) {
+            el(key).addEventListener("change", () => load(0));
+        }
+        el("clear").addEventListener("click", () => {
+            filters.forEach(key => el(key).value = "");
+            load(0);
+        });
+
+        window.addEventListener("storage", sameUser);
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) load();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) load(page, true);
+        });
+        setInterval(() => {
+            if (!document.hidden && !table.contains(document.activeElement)) load(page, true);
+        }, 30000);
+        load();
+    })();
+</script>
+<!-- Inline icons from Lucide.
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+-->
 </body>
 </html>
