@@ -128,8 +128,9 @@ async function loadIncidentDetail() {
 
         const response = await api(`/api/incidents/${incidentId}`);
 
-        if (response.status === 403) {
-            logout();
+        if (response.status === 403 || response.status === 404) {
+            alert("This incident is unavailable for your account.");
+            location.replace("/pages/incidents.html");
             return;
         }
 

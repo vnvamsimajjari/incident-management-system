@@ -7,6 +7,7 @@ import com.vamsi.incident_management.service.IncidentCommentService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,7 @@ public class IncidentCommentController {
 
     // ================= ADD COMMENT =================
     @PostMapping("/incident/{incidentId}")
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public ResponseEntity<?> addComment(
             @PathVariable Long incidentId,
             @Valid @RequestBody CommentRequest request,
@@ -51,6 +53,7 @@ public class IncidentCommentController {
 
     // ================= GET COMMENTS =================
     @GetMapping("/incident/{incidentId}")
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public ResponseEntity<List<CommentResponse>> getCommentsByIncident(
             @PathVariable Long incidentId) {
 
@@ -60,7 +63,7 @@ public class IncidentCommentController {
         return ResponseEntity.ok(comments);
     }
 
-    // ================= EXCEPTION =================
+    // ================= EXCEPTION HANDLER =================
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<?> handleBadRequest(
             IllegalArgumentException ex) {

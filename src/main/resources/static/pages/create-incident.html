@@ -270,9 +270,9 @@
                 <!-- ASSIGNED -->
                 <div class="form-group">
 
-                    <label for="assignedTo">Assign To</label>
+                    <label for="assignedTo" id="assignmentLabel">Loading account…</label>
 
-                    <select id="assignedTo">
+                    <select id="assignedTo" disabled>
 
                         <option value="admin">admin</option>
                         <option value="engineer">engineer</option>
@@ -295,7 +295,7 @@
                 <!-- BUTTONS -->
                 <div class="btn-group">
 
-                    <button type="submit"
+                    <button type="submit" disabled
                             class="btn primary-btn">
                         Create Incident
                     </button>
@@ -316,6 +316,7 @@
 </div>
 
 <!-- JS -->
+<script src="/js/auth.js"></script>
 <script src="../js/create-incident.js"></script>
 
 </body>

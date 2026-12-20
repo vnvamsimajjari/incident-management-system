@@ -5,6 +5,7 @@ import com.vamsi.incident_management.service.IncidentEscalationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,15 +18,20 @@ public class IncidentEscalationController {
     @Autowired
     private IncidentEscalationService escalationService;
 
-    // ✅ CREATE ESCALATION
+    // ================= CREATE ESCALATION =================
     @PostMapping
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public ResponseEntity<?> createEscalation(
             @RequestParam Long incidentId,
             @RequestParam Integer level,
             @RequestParam String reason) {
 
         IncidentEscalation escalation =
-                escalationService.createEscalation(incidentId, level, reason);
+                escalationService.createEscalation(
+                        incidentId,
+                        level,
+                        reason
+                );
 
         return ResponseEntity.ok(
                 Map.of(
@@ -38,8 +44,9 @@ public class IncidentEscalationController {
         );
     }
 
-    // ✅ GET ESCALATIONS
+    // ================= GET ESCALATIONS =================
     @GetMapping("/{incidentId}")
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public ResponseEntity<List<IncidentEscalation>> getEscalations(
             @PathVariable Long incidentId) {
 

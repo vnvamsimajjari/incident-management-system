@@ -13,6 +13,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,19 +31,22 @@ public class AttachmentController {
 
     // ================= UPLOAD =================
     @PostMapping("/{incidentId}")
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public AttachmentResponse uploadAttachment(
             @PathVariable Long incidentId,
-            @RequestParam("file") MultipartFile file
-    ) {
+            @RequestParam("file") MultipartFile file) {
+
         return AttachmentResponse.from(
-                attachmentService.uploadFile(incidentId, file));
+                attachmentService.uploadFile(incidentId, file)
+        );
     }
 
     // ================= LIST =================
     @GetMapping("/{incidentId}")
+    @PreAuthorize("@incidentAccess.canAccess(#incidentId)")
     public List<AttachmentResponse> getAttachments(
-            @PathVariable Long incidentId
-    ) {
+            @PathVariable Long incidentId) {
+
         return attachmentService.getAttachments(incidentId)
                 .stream()
                 .map(AttachmentResponse::from)
@@ -51,12 +55,16 @@ public class AttachmentController {
 
     // ================= DOWNLOAD =================
     @GetMapping("/download/{id}")
-    public ResponseEntity<Resource> downloadAttachment(@PathVariable Long id) {
+    @PreAuthorize("@incidentAccess.canDownload(#id)")
+    public ResponseEntity<Resource> downloadAttachment(
+            @PathVariable Long id) {
 
         IncidentAttachment attachment =
                 attachmentRepository.findById(id).orElse(null);
 
-        if (attachment == null || attachment.getFilePath() == null) {
+        if (attachment == null ||
+                attachment.getFilePath() == null) {
+
             return ResponseEntity.notFound().build();
         }
 
@@ -66,32 +74,53 @@ public class AttachmentController {
             return ResponseEntity.notFound().build();
         }
 
-        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        // ================= FILE TYPE =================
+        MediaType mediaType =
+                MediaType.APPLICATION_OCTET_STREAM;
+
         if (attachment.getFileType() != null) {
+
             try {
-                mediaType = MediaType.parseMediaType(attachment.getFileType());
+
+                mediaType = MediaType.parseMediaType(
+                        attachment.getFileType()
+                );
+
             } catch (Exception ignored) {
-                // keep the default type
+
+                // Keep default content type
             }
         }
 
-        String downloadName = attachment.getFileName() != null
-                ? attachment.getFileName()
-                : "attachment";
+        // ================= FILE NAME =================
+        String downloadName =
+                attachment.getFileName() != null
+                        ? attachment.getFileName()
+                        : "attachment";
 
-        ContentDisposition disposition = ContentDisposition.attachment()
-                .filename(downloadName, StandardCharsets.UTF_8)
-                .build();
+        ContentDisposition disposition =
+                ContentDisposition.attachment()
+                        .filename(
+                                downloadName,
+                                StandardCharsets.UTF_8
+                        )
+                        .build();
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        disposition.toString()
+                )
                 .contentType(mediaType)
                 .body(new FileSystemResource(file));
     }
 
     // ================= DELETE =================
     @DeleteMapping("/{id}")
-    public void deleteAttachment(@PathVariable Long id) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteAttachment(
+            @PathVariable Long id) {
+
         attachmentService.deleteAttachment(id);
     }
 }

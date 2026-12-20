@@ -5,6 +5,7 @@ import com.vamsi.incident_management.service.NotificationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +18,9 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
-    // ✅ GET USER NOTIFICATIONS
+    // ================= GET USER NOTIFICATIONS =================
     @GetMapping
+    @PreAuthorize("@incidentAccess.canViewNotifications(#userId)")
     public ResponseEntity<List<Notification>> getNotifications(
             @RequestParam Long userId) {
 
@@ -28,8 +30,9 @@ public class NotificationController {
         return ResponseEntity.ok(notifications);
     }
 
-    // ✅ MARK AS READ
+    // ================= MARK AS READ =================
     @PutMapping("/{id}/read")
+    @PreAuthorize("@incidentAccess.canViewNotifications(#userId)")
     public ResponseEntity<?> markAsRead(
             @PathVariable Long id,
             @RequestParam Long userId) {
@@ -46,12 +49,14 @@ public class NotificationController {
         );
     }
 
-    // ✅ UNREAD COUNT
+    // ================= UNREAD COUNT =================
     @GetMapping("/unread-count")
+    @PreAuthorize("@incidentAccess.canViewNotifications(#userId)")
     public ResponseEntity<?> getUnreadCount(
             @RequestParam Long userId) {
 
-        long count = notificationService.getUnreadCount(userId);
+        long count =
+                notificationService.getUnreadCount(userId);
 
         return ResponseEntity.ok(
                 Map.of(

@@ -22,9 +22,12 @@ public interface IncidentRepository
 
     // ================= PAGINATION + FETCH OPTIMIZATION =================
     @EntityGraph(attributePaths = {"assignedTo"})
-    Page<Incident> findAll(Specification<Incident> spec, Pageable pageable);
+    Page<Incident> findAll(
+            Specification<Incident> spec,
+            Pageable pageable
+    );
 
-    // ================= SINGLE INCIDENT (loads assigned user too) =================
+    // ================= SINGLE INCIDENT =================
     @EntityGraph(attributePaths = {"assignedTo"})
     Optional<Incident> findById(Long id);
 
@@ -37,7 +40,9 @@ public interface IncidentRepository
     List<Incident> findAllActiveIncidents();
 
     // ================= SLA BREACH =================
-    List<Incident> findByBreachedFalseAndDueAtBefore(LocalDateTime now);
+    List<Incident> findByBreachedFalseAndDueAtBefore(
+            LocalDateTime now
+    );
 
     // ================= ESCALATION =================
     @Query("""
@@ -48,31 +53,43 @@ public interface IncidentRepository
         AND i.dueAt <= :now
         AND (i.escalationLevel IS NULL OR i.escalationLevel < 2)
     """)
-    List<Incident> findIncidentsForEscalation(@Param("now") LocalDateTime now);
+    List<Incident> findIncidentsForEscalation(
+            @Param("now") LocalDateTime now
+    );
 
     // ================= HELPERS =================
     List<Incident> findByBreachedTrueAndDeletedFalse();
 
-    List<Incident> findByAssignedToUsernameAndDeletedFalse(String username);
+    List<Incident> findByAssignedToUsernameAndDeletedFalse(
+            String username
+    );
 
     // ================= COUNT METHODS =================
     long countByStatus(Status status);
 
     long countByBreached(boolean breached);
 
+    // ================= ROLE-BASED STATUS COUNT =================
     @Query("""
         SELECT i.status, COUNT(i)
         FROM Incident i
         WHERE i.deleted = false
+        AND (:owner IS NULL OR i.assignedTo.username = :owner)
         GROUP BY i.status
     """)
-    List<Object[]> countByStatusGroup();
+    List<Object[]> countByStatusGroup(
+            @Param("owner") String owner
+    );
 
+    // ================= ROLE-BASED PRIORITY COUNT =================
     @Query("""
         SELECT i.priority, COUNT(i)
         FROM Incident i
         WHERE i.deleted = false
+        AND (:owner IS NULL OR i.assignedTo.username = :owner)
         GROUP BY i.priority
     """)
-    List<Object[]> countByPriorityGroup();
+    List<Object[]> countByPriorityGroup(
+            @Param("owner") String owner
+    );
 }

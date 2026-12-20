@@ -1,26 +1,57 @@
 // ======================================
-// CURRENT USER PROFILE
+// CURRENT USER PROFILE & ROLE BASED UI
 // ======================================
 
 async function loadCurrentUser() {
 
     const token = localStorage.getItem("token");
 
-    if (!token) return;
+    // ======================================
+    // TOKEN CHECK
+    // ======================================
 
-    const name = document.getElementById("currentUsername");
+    if (!token ||
+        token === "undefined" ||
+        token === "null") {
+
+        location.replace("/pages/login.html");
+
+        return;
+    }
+
+    // ======================================
+    // SAFE TEXT UPDATE
+    // ======================================
+
+    const setText = (id, text) => {
+
+        const el = document.getElementById(id);
+
+        if (el) {
+            el.textContent = text;
+        }
+    };
 
     try {
 
+        // ======================================
+        // FETCH CURRENT USER
+        // ======================================
+
         const response = await fetch("/api/auth/me", {
+
             headers: {
                 Authorization: "Bearer " + token
             },
+
             cache: "no-store"
         });
 
-        if (response.status === 401 ||
-            response.status === 403) {
+        // ======================================
+        // UNAUTHORIZED USER
+        // ======================================
+
+        if (response.status === 401) {
 
             localStorage.removeItem("token");
 
@@ -30,28 +61,125 @@ async function loadCurrentUser() {
         }
 
         if (!response.ok) {
-            throw new Error();
+            throw new Error("Unable to load profile");
         }
 
         const { username, role } = await response.json();
 
-        // Username
-        name.textContent = username;
+        // ======================================
+        // VALIDATE USER AND ROLE
+        // ======================================
 
-        // Role
-        document.getElementById("currentRole")
-            .textContent = role;
+        if (!username ||
+            !["ADMIN", "ENGINEER"].includes(role)) {
 
-        // Avatar
-        document.getElementById("currentAvatar")
-            .textContent = username.slice(0, 2).toUpperCase();
+            throw new Error("Invalid user profile");
+        }
 
-    } catch {
+        const admin = role === "ADMIN";
 
-        name.textContent = "Profile unavailable";
+        // ======================================
+        // DYNAMIC USER PROFILE
+        // ======================================
 
+        setText("currentUsername", username);
+
+        setText(
+            "currentAvatar",
+            username.slice(0, 2).toUpperCase()
+        );
+
+        setText("currentRole", role);
+
+        // ======================================
+        // ADMIN ONLY MENU VISIBILITY
+        // ======================================
+
+        document.querySelectorAll("[data-admin-only]")
+            .forEach(el => {
+
+                if (admin) {
+
+                    el.style.removeProperty("display");
+
+                } else {
+
+                    el.remove();
+                }
+            });
+
+        // ======================================
+        // ROLE BASED INCIDENT HEADING
+        // ======================================
+
+        document.querySelectorAll("[data-list-title]")
+            .forEach(el => {
+
+                el.textContent = admin
+                    ? "All Incidents"
+                    : "My Incidents";
+
+            });
+
+        // ======================================
+        // ROLE BASED ASSIGNMENT CONTROL
+        // ======================================
+
+        const select =
+            document.getElementById("assignedTo");
+
+        if (select && select.tagName === "SELECT") {
+
+            // Engineer can assign only to themselves
+            if (!admin) {
+
+                select.replaceChildren(
+                    new Option(username, username)
+                );
+            }
+
+            // Admin can select available users
+            // Engineer assignment is locked
+            select.disabled = !admin;
+
+            setText(
+                "assignmentLabel",
+                admin
+                    ? "Assign To"
+                    : "Assigned to you"
+            );
+
+            // Enable submit after profile verification
+            const submitButton =
+                document.querySelector(
+                    "#incidentForm [type=submit]"
+                );
+
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+        }
+
+    } catch (error) {
+
+        // ======================================
+        // ERROR HANDLING
+        // ======================================
+
+        setText(
+            "currentUsername",
+            "Profile unavailable"
+        );
+
+        setText(
+            "assignmentLabel",
+            "Unable to load account. Refresh to retry."
+        );
     }
 }
 
-// Initialize profile
+// ======================================
+// INITIALIZE USER PROFILE
+// ======================================
+
 loadCurrentUser();

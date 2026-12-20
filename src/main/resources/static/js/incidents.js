@@ -45,10 +45,7 @@ async function loadIncidents() {
         );
 
         // ❌ Unauthorized
-        if (
-            response.status === 401 ||
-            response.status === 403
-        ) {
+        if (response.status === 401) {
 
             logout();
             return;
@@ -163,8 +160,8 @@ function renderTable(incidents) {
 
                     <div class="incident-sub">
                         ${formatDescription(
-                            i.description
-                        )}
+            i.description
+        )}
                     </div>
 
                 </td>
@@ -213,8 +210,8 @@ function renderTable(incidents) {
                 <!-- CREATED -->
                 <td>
                     ${formatDate(
-                        i.createdAt
-                    )}
+            i.createdAt
+        )}
                 </td>
 
                 <!-- ACTIONS -->
@@ -379,10 +376,7 @@ async function updateStatus(
         );
 
         // AUTH FAILURE
-        if (
-            response.status === 401 ||
-            response.status === 403
-        ) {
+        if (response.status === 401) {
 
             logout();
             return;

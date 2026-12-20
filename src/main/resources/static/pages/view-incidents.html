@@ -1,119 +1,207 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>View Incidents</title>
-
-    <!-- ✅ FIXED PATH -->
-    <link rel="stylesheet" href="/css/styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View Incidents - IncidentIQ</title>
+    <link rel="icon" href="data:,">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #0f172a; color: #e2e8f0; font: 15px/1.5 Inter, Arial, sans-serif; }
+        main { max-width: 1150px; margin: auto; padding: 28px 20px; }
+        header, nav, footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        header { justify-content: space-between; }
+        h1 { margin: 0; font-size: 28px; }
+        a { color: #93c5fd; }
+        button, .primary { background: #2563eb; color: white; border: 0; border-radius: 7px;
+            padding: 9px 14px; text-decoration: none; font: inherit; cursor: pointer; }
+        button:hover, .primary:hover { background: #1d4ed8; }
+        .secondary { background: #334155; }
+        button:disabled { opacity: .55; cursor: default; }
+        .table-box { overflow-x: auto; border: 1px solid #334155; border-radius: 12px; }
+        table { width: 100%; min-width: 650px; border-collapse: collapse; background: #1e293b; }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #111827; color: #cbd5e1; font-size: 13px; }
+        td:nth-child(2) { overflow-wrap: anywhere; min-width: 180px; }
+        td:last-child { width: 130px; }
+        footer { justify-content: flex-end; margin-top: 16px; }
+        #message { min-height: 1.5em; color: #cbd5e1; }
+        #message.error { color: #fca5a5; }
+    </style>
 </head>
+<body>
+<main>
+    <header>
+        <h1 data-list-title>Incidents</h1>
+        <nav aria-label="Incident navigation">
+            <a href="/pages/dashboard.html">Dashboard</a>
+            <a class="primary" href="/pages/create-incident.html">Create Incident</a>
+            <button class="secondary" id="logoutButton" type="button">Logout</button>
+        </nav>
+    </header>
 
-<body onload="initPage()">
+    <p id="message" role="status" aria-live="polite">Loading incidents…</p>
+    <div class="table-box">
+        <table aria-label="Incidents">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Title</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="incidentTable"></tbody>
+        </table>
+    </div>
 
-<h2>All Incidents</h2>
+    <footer>
+        <button class="secondary" id="previous" type="button" disabled>Previous</button>
+        <span id="pageInfo"></span>
+        <button class="secondary" id="next" type="button" disabled>Next</button>
+    </footer>
+</main>
 
-<button onclick="logout()">Logout</button>
-<br><br>
-
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Title</th>
-        <th>Priority</th>
-        <th>Status</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody id="incidentTable"></tbody>
-</table>
-
-<p id="emptyMessage" style="display:none;">No incidents found</p>
-
-<br>
-<a href="/pages/create-incident.html">Create Incident</a>
-
-<!-- ✅ FIXED PATH -->
-<script src="/js/api.js"></script>
-<script src="/js/app.js"></script>
-
+<!-- auth.js sets the heading. Spring Security controls the returned incidents. -->
+<script src="/js/auth.js"></script>
 <script>
-    function initPage() {
-        const token = localStorage.getItem("token");
+    (() => {
+        const table = document.getElementById("incidentTable");
+        const message = document.getElementById("message");
+        const previous = document.getElementById("previous");
+        const next = document.getElementById("next");
+        const pageInfo = document.getElementById("pageInfo");
+        const pageSize = 20;
+        let page = 0;
+        let totalPages = 0;
+        let busy = false;
 
-        if (!token) {
-            alert("Please login first");
-            window.location.href = "/pages/login.html";
-            return;
+        const transitions = {
+            OPEN: ["Start", "IN_PROGRESS"],
+            IN_PROGRESS: ["Resolve", "RESOLVED"],
+            RESOLVED: ["Close", "CLOSED"]
+        };
+
+        function logout() {
+            localStorage.removeItem("token");
+            location.replace("/pages/login.html");
         }
 
-        loadIncidents();
-    }
+        function notify(text, error = false) {
+            message.textContent = text;
+            message.classList.toggle("error", error);
+        }
 
-    async function loadIncidents() {
-        try {
-            const data = await getIncidents();
+        function setBusy(value) {
+            busy = value;
+            previous.disabled = busy || page === 0;
+            next.disabled = busy || page + 1 >= totalPages;
+            table.querySelectorAll("button").forEach(button => button.disabled = busy);
+        }
 
-            const table = document.getElementById("incidentTable");
-            const emptyMsg = document.getElementById("emptyMessage");
-
-            table.innerHTML = "";
-            emptyMsg.style.display = "none";
-
-            const incidents = data.content || data;
-
-            if (!incidents || incidents.length === 0) {
-                emptyMsg.style.display = "block";
-                return;
+        async function request(url, options = {}) {
+            const token = localStorage.getItem("token");
+            if (!token || token === "undefined" || token === "null") {
+                logout();
+                throw new Error("Please sign in.");
             }
-
-            incidents.forEach(inc => {
-                const row = `
-                    <tr>
-                        <td>${inc.id}</td>
-                        <td>${inc.title}</td>
-                        <td>${inc.priority}</td>
-                        <td>${inc.status}</td>
-                        <td>
-                            <button onclick="updateStatus(${inc.id})">Update</button>
-                        </td>
-                    </tr>
-                `;
-                table.innerHTML += row;
+            const response = await fetch(url, {
+                ...options,
+                cache: "no-store",
+                headers: {
+                    Authorization: "Bearer " + token,
+                    ...(options.body ? { "Content-Type": "application/json" } : {})
+                }
             });
-
-        } catch (error) {
-            console.error(error);
-            alert("Failed to load incidents");
+            if (response.status === 401) {
+                logout();
+                throw new Error("Session expired.");
+            }
+            if (response.status === 403) throw new Error("Permission denied.");
+            if (response.status === 404) throw new Error("Incident unavailable.");
+            if (!response.ok) throw new Error("Request failed (HTTP " + response.status + ").");
+            return response;
         }
-    }
 
-    // ✅ UPDATE STATUS ONLY
-    async function updateStatus(id) {
-        const status = prompt("Enter status: OPEN / IN_PROGRESS / CLOSED");
-
-        if (!status) return;
-
-        try {
-            await fetch(`/api/incidents/${id}/status`, {
-                method: "PUT",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ status })
-            });
-
-            alert("Updated successfully");
-            loadIncidents();
-
-        } catch (e) {
-            console.error(e);
-            alert("Update failed");
+        function render(incidents) {
+            table.replaceChildren();
+            for (const incident of incidents) {
+                const row = table.insertRow();
+                row.insertCell().textContent = incident.id;
+                const link = document.createElement("a");
+                link.href = "/pages/incident-detail.html?id=" + encodeURIComponent(incident.id);
+                link.textContent = incident.title || "Untitled incident";
+                row.insertCell().appendChild(link);
+                row.insertCell().textContent = incident.priority || "—";
+                row.insertCell().textContent = (incident.status || "—").replaceAll("_", " ");
+                const action = row.insertCell();
+                const transition = transitions[incident.status];
+                if (!transition) {
+                    action.textContent = incident.status === "CLOSED" ? "Completed" : "—";
+                    continue;
+                }
+                const [label, status] = transition;
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = label;
+                button.addEventListener("click", () => updateStatus(incident.id, status));
+                action.appendChild(button);
+            }
         }
-    }
 
-    function logout() {
-        localStorage.removeItem("token");
-        window.location.href = "/pages/login.html";
-    }
+        async function loadIncidents(target = 0, notice = "", error = false) {
+            if (busy) return;
+            setBusy(true);
+            notify("Loading incidents…");
+            try {
+                const response = await request(
+                    "/api/incidents?page=" + target + "&size=" + pageSize + "&sort=id,desc"
+                );
+                const data = await response.json();
+                const items = Array.isArray(data) ? data : data.content;
+                if (!Array.isArray(items)) throw new Error("Invalid incident list.");
+                page = target;
+                totalPages = data.totalPages ?? data.page?.totalPages ?? (items.length ? 1 : 0);
+                render(items);
+                pageInfo.textContent = totalPages ? "Page " + (page + 1) + " of " + totalPages : "";
+                notify(notice || (items.length ? "" : "No incidents found."), error);
+            } catch (err) {
+                table.replaceChildren();
+                totalPages = 0;
+                pageInfo.textContent = "";
+                notify((notice ? notice + " " : "") + "Could not load incidents. " + err.message, true);
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function updateStatus(id, status) {
+            if (busy) return;
+            if (!confirm("Change incident #" + id + " to " + status.replaceAll("_", " ") + "?")) return;
+            setBusy(true);
+            let notice;
+            let failed = false;
+            try {
+                await request("/api/incidents/" + encodeURIComponent(id) + "/status", {
+                    method: "PUT",
+                    body: JSON.stringify({ status })
+                });
+                notice = "Incident #" + id + " updated successfully.";
+            } catch (err) {
+                failed = true;
+                notice = "Update not confirmed. " + err.message;
+            } finally {
+                setBusy(false);
+            }
+            if (localStorage.getItem("token")) await loadIncidents(page, notice, failed);
+        }
+
+        previous.addEventListener("click", () => loadIncidents(page - 1));
+        next.addEventListener("click", () => loadIncidents(page + 1));
+        document.getElementById("logoutButton").addEventListener("click", logout);
+        loadIncidents();
+    })();
 </script>
-
 </body>
 </html>

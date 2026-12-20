@@ -1,26 +1,33 @@
-function login() {
-  console.log("LOGIN CLICKED");
+async function login() {
 
   const username = document.querySelector("input[type='text']").value;
   const password = document.querySelector("input[type='password']").value;
 
-  fetch("http://localhost:8080/api/auth/login", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      username: username,
-      password: password
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    console.log("LOGIN RESPONSE:", res); 
+  try {
+
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    if (!response.ok) {
+      throw new Error("Invalid credentials");
+    }
+
+    const data = await response.json();
+
+    if (!data.token) {
+      throw new Error("Token not received");
+    }
 
     localStorage.setItem("token", data.token);
 
-    window.location.href = "/dashboard.html";
-  })
-  .catch(err => console.error(err));
+    window.location.href = "/pages/dashboard.html";
+
+  } catch (error) {
+    alert("Login failed");
+  }
 }

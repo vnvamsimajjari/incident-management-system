@@ -9,7 +9,7 @@ async function handleLogin(event) {
     try {
         const res = await loginUser({ username, password });
 
-        console.log("LOGIN RESPONSE:", res);
+
 
         if (res && res.token) {
             localStorage.setItem("token", res.token);

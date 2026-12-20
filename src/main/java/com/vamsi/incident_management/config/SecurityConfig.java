@@ -1,7 +1,9 @@
 package com.vamsi.incident_management.config;
 
 import com.vamsi.incident_management.security.JwtAuthenticationFilter;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,26 +22,49 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtFilter;
 
+    // ================= SECURITY FILTER CHAIN =================
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
-                // 🔹 Disable CSRF
+
+                // Disable CSRF for stateless JWT authentication
                 .csrf(csrf -> csrf.disable())
 
-                // 🔹 Disable default login
+                // Disable default Spring Security login
                 .formLogin(form -> form.disable())
+
+                // Disable HTTP Basic authentication
                 .httpBasic(basic -> basic.disable())
 
-                // 🔹 Stateless session
+                // ================= STATELESS SESSION =================
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
                 )
 
-                // 🔥 AUTHORIZATION RULES
+                // ================= EXCEPTION HANDLING =================
+                .exceptionHandling(errors -> errors
+
+                        // 401 - Authentication required
+                        .authenticationEntryPoint(
+                                (request, response, exception) ->
+                                        response.setStatus(401)
+                        )
+
+                        // 403 - Permission denied
+                        .accessDeniedHandler(
+                                (request, response, exception) ->
+                                        response.setStatus(403)
+                        )
+                )
+
+                // ================= AUTHORIZATION RULES =================
                 .authorizeHttpRequests(auth -> auth
 
-                        // ✅ Public (login + static)
+                        // ================= PUBLIC RESOURCES =================
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -50,35 +75,58 @@ public class SecurityConfig {
                                 "/favicon.ico"
                         ).permitAll()
 
-                        // ✅ Auth APIs
+                        // ================= LOGIN API =================
                         .requestMatchers(
-                                "/api/auth/login",
-                                "/api/auth/register"
+                                HttpMethod.POST,
+                                "/api/auth/login"
                         ).permitAll()
 
-                        // Static HTML shells are public; data comes from the secured /api/** endpoints
-                        .requestMatchers("/pages/**").permitAll()
+                        // ================= PREFLIGHT REQUESTS =================
+                        .requestMatchers(
+                                HttpMethod.OPTIONS,
+                                "/**"
+                        ).permitAll()
 
-                        // Incident APIs need a valid JWT (roles enforced by @PreAuthorize)
-                        .requestMatchers("/api/incidents/**").authenticated()
+                        // ================= HTML PAGES =================
+                        // Data access is protected through backend APIs
+                        .requestMatchers(
+                                "/pages/**"
+                        ).permitAll()
 
-                        // 🔥 Allow preflight
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // ================= ADMIN ONLY =================
+                        .requestMatchers(
+                                "/api/users/**",
+                                "/api/audit/**",
+                                "/test-email"
+                        ).hasRole("ADMIN")
 
-                        // 🔒 Everything else
+                        // ================= ADMIN AND ENGINEER =================
+                        .requestMatchers(
+                                "/api/**",
+                                "/attachments/**"
+                        ).hasAnyRole(
+                                "ADMIN",
+                                "ENGINEER"
+                        )
+
+                        // ================= OTHER REQUESTS =================
                         .anyRequest().authenticated()
                 )
 
-                // 🔹 JWT Filter
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                // ================= JWT FILTER =================
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }
 
-    // 🔹 Required for login
+    // ================= AUTHENTICATION MANAGER =================
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration config) throws Exception {
+
         return config.getAuthenticationManager();
     }
 }
