@@ -16,7 +16,7 @@ function login() {
   })
   .then(res => res.json())
   .then(data => {
-    console.log(data);
+    console.log("LOGIN RESPONSE:", res); 
 
     localStorage.setItem("token", data.token);
 

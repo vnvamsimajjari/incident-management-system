@@ -21,7 +21,7 @@ public class IncidentAudit {
     private Long incidentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Status oldStatus;
 
     @Enumerated(EnumType.STRING)

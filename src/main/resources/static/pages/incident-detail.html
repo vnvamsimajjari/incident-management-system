@@ -41,17 +41,17 @@
             --red:#ef4444;
 
             --shadow:
-            0 0 0 1px rgba(255,255,255,0.02),
-            0 14px 30px rgba(0,0,0,0.28);
+                    0 0 0 1px rgba(255,255,255,0.02),
+                    0 14px 30px rgba(0,0,0,0.28);
 
         }
 
         body{
 
             font-family:
-            Inter,
-            system-ui,
-            sans-serif;
+                    Inter,
+                    system-ui,
+                    sans-serif;
 
             background:var(--bg);
 
@@ -76,7 +76,7 @@
             background:var(--sidebar);
 
             border-right:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             position:fixed;
 
@@ -94,7 +94,7 @@
             padding:22px 18px;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         .logo-title{
@@ -116,7 +116,7 @@
         .nav-section{
 
             padding:
-            16px 18px 8px;
+                    16px 18px 8px;
 
             font-size:10px;
 
@@ -148,7 +148,7 @@
         .nav-item:hover{
 
             background:
-            rgba(255,255,255,0.03);
+                    rgba(255,255,255,0.03);
 
             color:white;
         }
@@ -156,7 +156,7 @@
         .nav-item.active{
 
             background:
-            rgba(255,255,255,0.05);
+                    rgba(255,255,255,0.05);
 
             color:white;
         }
@@ -166,7 +166,7 @@
             padding:16px;
 
             border-top:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         .user{
@@ -217,7 +217,7 @@
             background:var(--sidebar);
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             display:flex;
             align-items:center;
@@ -268,17 +268,17 @@
         .btn-dark{
 
             background:
-            rgba(255,255,255,0.04);
+                    rgba(255,255,255,0.04);
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             color:white;
         }
 
         .btn-dark:hover{
             background:
-            rgba(255,255,255,0.08);
+                    rgba(255,255,255,0.08);
         }
 
         /* =========================================
@@ -304,7 +304,7 @@
             background:var(--card);
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             border-radius:14px;
 
@@ -418,10 +418,10 @@
         .info-card{
 
             background:
-            rgba(255,255,255,0.02);
+                    rgba(255,255,255,0.02);
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             border-radius:12px;
 
@@ -502,7 +502,7 @@
             background:#15191f;
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             color:white;
 
@@ -530,7 +530,7 @@
         .upload-box{
 
             border:
-            2px dashed #384250;
+                    2px dashed #384250;
 
             border-radius:14px;
 
@@ -541,7 +541,7 @@
             margin-bottom:18px;
 
             background:
-            rgba(255,255,255,0.02);
+                    rgba(255,255,255,0.02);
         }
 
         .upload-box input{
@@ -584,14 +584,14 @@
             padding:14px;
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             border-radius:10px;
 
             margin-bottom:12px;
 
             background:
-            rgba(255,255,255,0.02);
+                    rgba(255,255,255,0.02);
         }
 
         .attachment-name{
@@ -617,7 +617,7 @@
             padding:15px 0;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         .sla-item:last-child{
@@ -712,23 +712,11 @@
         <div class="sidebar-footer">
 
             <div class="user">
-
-                <div class="avatar">
-                    IS
-                </div>
-
+                <div class="avatar" id="currentAvatar"></div>
                 <div>
-
-                    <div>
-                        Isma
-                    </div>
-
-                    <div class="user-role">
-                        ADMIN
-                    </div>
-
+                    <div class="user-name" id="currentUsername"></div>
+                    <div class="user-role" id="currentRole"></div>
                 </div>
-
             </div>
 
         </div>
@@ -1006,55 +994,55 @@
                         </div>
                         <div id="attachmentContainer">
 
-                        <!-- FILE -->
-                        <div class="attachment">
+                            <!-- FILE -->
+                            <div class="attachment">
 
-                            <div>
+                                <div>
 
-                                <div class="attachment-name">
-                                    db-error-log.txt
+                                    <div class="attachment-name">
+                                        db-error-log.txt
+                                    </div>
+
+                                    <div class="attachment-size">
+                                        124 KB
+                                    </div>
+
                                 </div>
 
-                                <div class="attachment-size">
-                                    124 KB
-                                </div>
+                                <button
+                                        class="btn btn-dark">
+
+                                    Download
+
+                                </button>
 
                             </div>
 
-                            <button
-                                    class="btn btn-dark">
+                            <!-- FILE -->
+                            <div class="attachment">
 
-                                Download
+                                <div>
 
-                            </button>
+                                    <div class="attachment-name">
+                                        screenshot.png
+                                    </div>
 
-                        </div>
+                                    <div class="attachment-size">
+                                        842 KB
+                                    </div>
 
-                        <!-- FILE -->
-                        <div class="attachment">
-
-                            <div>
-
-                                <div class="attachment-name">
-                                    screenshot.png
                                 </div>
 
-                                <div class="attachment-size">
-                                    842 KB
-                                </div>
+                                <button
+                                        class="btn btn-dark">
+
+                                    Download
+
+                                </button>
 
                             </div>
 
-                            <button
-                                    class="btn btn-dark">
-
-                                Download
-
-                            </button>
-
                         </div>
-
-                    </div>
                     </div>
                     <!-- SLA -->
                     <div class="panel">
@@ -1127,6 +1115,7 @@
 
 </div>
 
+<script src="/js/auth.js"></script>
 <script src="/js/incident-detail.js"></script>
 
 </body>

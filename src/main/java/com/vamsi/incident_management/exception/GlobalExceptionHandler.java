@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +28,19 @@ public class GlobalExceptionHandler {
                 request);
     }
 
+    // ================= 401 =================
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ApiError> handleBadCredentials(
+            BadCredentialsException ex,
+            HttpServletRequest request) {
+
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                "Unauthorized",
+                "Invalid username or password",
+                request);
+    }
+
     // ================= 403 =================
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(
@@ -39,6 +53,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 request);
     }
+
 
     // ================= 400 VALIDATION =================
     @ExceptionHandler(MethodArgumentNotValidException.class)

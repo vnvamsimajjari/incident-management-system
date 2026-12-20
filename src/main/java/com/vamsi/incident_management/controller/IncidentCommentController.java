@@ -7,6 +7,7 @@ import com.vamsi.incident_management.service.IncidentCommentService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -24,10 +25,19 @@ public class IncidentCommentController {
     @PostMapping("/incident/{incidentId}")
     public ResponseEntity<?> addComment(
             @PathVariable Long incidentId,
-            @Valid @RequestBody CommentRequest request) {
+            @Valid @RequestBody CommentRequest request,
+            Authentication authentication) {
 
+        // Get currently authenticated username
+        String username = authentication.getName();
+
+        // Save comment with actual logged-in user
         IncidentComment savedComment =
-                commentService.addComment(incidentId, request, "admin");
+                commentService.addComment(
+                        incidentId,
+                        request,
+                        username
+                );
 
         return ResponseEntity.ok(
                 Map.of(
@@ -52,9 +62,14 @@ public class IncidentCommentController {
 
     // ================= EXCEPTION =================
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleBadRequest(IllegalArgumentException ex) {
+    public ResponseEntity<?> handleBadRequest(
+            IllegalArgumentException ex) {
+
         return ResponseEntity.badRequest().body(
-                Map.of("status", 400, "message", ex.getMessage())
+                Map.of(
+                        "status", 400,
+                        "message", ex.getMessage()
+                )
         );
     }
 }

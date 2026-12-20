@@ -39,16 +39,16 @@
             --grey:#94a3b8;
 
             --shadow:
-            0 0 0 1px rgba(255,255,255,0.02),
-            0 12px 28px rgba(0,0,0,0.28);
+                    0 0 0 1px rgba(255,255,255,0.02),
+                    0 12px 28px rgba(0,0,0,0.28);
 
         }
 
         body{
             font-family:
-            Inter,
-            system-ui,
-            sans-serif;
+                    Inter,
+                    system-ui,
+                    sans-serif;
 
             background:var(--bg);
             color:var(--text);
@@ -70,7 +70,7 @@
             background:var(--sidebar);
 
             border-right:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             display:flex;
             flex-direction:column;
@@ -87,7 +87,7 @@
             padding:22px 18px;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         .logo-title{
@@ -117,7 +117,7 @@
         .nav-section{
 
             padding:
-            16px 18px 8px;
+                    16px 18px 8px;
 
             font-size:10px;
 
@@ -150,7 +150,7 @@
         .nav-item:hover{
 
             background:
-            rgba(255,255,255,0.03);
+                    rgba(255,255,255,0.03);
 
             color:white;
         }
@@ -158,7 +158,7 @@
         .nav-item.active{
 
             background:
-            rgba(255,255,255,0.05);
+                    rgba(255,255,255,0.05);
 
             color:white;
 
@@ -170,7 +170,7 @@
             margin-left:auto;
 
             background:
-            rgba(239,68,68,0.12);
+                    rgba(239,68,68,0.12);
 
             color:var(--red);
 
@@ -186,7 +186,7 @@
             padding:16px;
 
             border-top:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         .user{
@@ -245,7 +245,7 @@
             background:var(--sidebar);
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             display:flex;
             align-items:center;
@@ -276,7 +276,7 @@
         .btn-outline{
 
             border:
-            1px solid #3b4656;
+                    1px solid #3b4656;
 
             background:transparent;
 
@@ -352,7 +352,7 @@
             background:var(--card);
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             border-radius:14px;
 
@@ -410,7 +410,7 @@
             background:var(--card);
 
             border:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             border-radius:14px;
 
@@ -428,7 +428,7 @@
             padding-bottom:14px;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             margin-bottom:18px;
         }
@@ -442,7 +442,7 @@
         .live{
 
             background:
-            rgba(59,130,246,0.15);
+                    rgba(59,130,246,0.15);
 
             color:#60a5fa;
 
@@ -477,7 +477,7 @@
             padding:0 8px 12px;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
         }
 
         td{
@@ -485,7 +485,7 @@
             padding:14px 8px;
 
             border-bottom:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             color:#dbe4ee;
 
@@ -498,7 +498,7 @@
 
         tr:hover td{
             background:
-            rgba(255,255,255,0.015);
+                    rgba(255,255,255,0.015);
         }
 
         /* =========================================
@@ -611,12 +611,12 @@
         .divider{
 
             margin:
-            22px 0 14px;
+                    22px 0 14px;
 
             padding-top:18px;
 
             border-top:
-            1px solid var(--border);
+                    1px solid var(--border);
 
             font-size:13px;
             font-weight:600;
@@ -681,9 +681,7 @@
                class="nav-item">
                 All Incidents
 
-                <span class="nav-badge">
-                    30
-                </span>
+                <span class="nav-badge" id="totalBadge">—</span>
             </a>
 
             <a href="/pages/create-incident.html"
@@ -700,9 +698,7 @@
                class="nav-item">
                 SLA Breached
 
-                <span class="nav-badge">
-                    26
-                </span>
+                <span class="nav-badge" id="slaBadge">—</span>
             </a>
 
             <div class="nav-section">
@@ -743,23 +739,11 @@
         <div class="sidebar-footer">
 
             <div class="user">
-
-                <div class="avatar">
-                    IS
-                </div>
-
+                <div class="avatar" id="currentAvatar"></div>
                 <div>
-
-                    <div class="user-name">
-                        Isma
-                    </div>
-
-                    <div class="user-role">
-                        ADMIN
-                    </div>
-
+                    <div class="user-name" id="currentUsername"></div>
+                    <div class="user-role" id="currentRole"></div>
                 </div>
-
             </div>
 
         </div>
@@ -803,9 +787,7 @@
                     </div>
 
                     <div class="card-value"
-                         id="totalCount">
-                        30
-                    </div>
+                         id="totalCount">—</div>
 
                     <div class="card-sub">
                         All time
@@ -821,12 +803,10 @@
 
                     <div class="card-value"
                          style="color:#60a5fa"
-                         id="openCount">
-                        24
-                    </div>
+                         id="openCount">—</div>
 
                     <div class="card-sub up">
-                        +3 today
+                        <span id="openedToday">—</span> created today
                     </div>
 
                 </div>
@@ -839,12 +819,10 @@
 
                     <div class="card-value"
                          style="color:#ef4444"
-                         id="slaCount">
-                        26
-                    </div>
+                         id="slaCount">—</div>
 
                     <div class="card-sub down">
-                        Needs attention
+                        Active breaches
                     </div>
 
                 </div>
@@ -857,12 +835,10 @@
 
                     <div class="card-value"
                          style="color:#22c55e"
-                         id="resolvedToday">
-                        0
-                    </div>
+                         id="resolvedToday">—</div>
 
                     <div class="card-sub up">
-                        On track
+                        Updated today
                     </div>
 
                 </div>
@@ -881,8 +857,8 @@
                             Recent Incidents
                         </div>
 
-                        <div class="live">
-                            Live
+                        <div class="live" id="dashboardState" aria-live="polite">
+                            Loading
                         </div>
 
                     </div>
@@ -898,33 +874,7 @@
                         </tr>
                         </thead>
 
-                        <tbody id="recentIncidents">
-
-                        <tr>
-
-                            <td>
-                                Server Down
-                            </td>
-
-                            <td>
-                                <span class="badge HIGH">
-                                    HIGH
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="badge OPEN">
-                                    OPEN
-                                </span>
-                            </td>
-
-                            <td>
-                                engineer
-                            </td>
-
-                        </tr>
-
-                        </tbody>
+                        <tbody id="recentIncidents"></tbody>
 
                     </table>
 
@@ -938,81 +888,73 @@
                         Status Breakdown
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-status="OPEN">
 
                         <div class="metric-top">
 
                             <span>Open</span>
 
-                            <span class="metric-count">
-                                24
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill blue"
-                                 style="width:80%">
+                                 style="width:0%">
                             </div>
                         </div>
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-status="IN_PROGRESS">
 
                         <div class="metric-top">
 
                             <span>In Progress</span>
 
-                            <span class="metric-count">
-                                2
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill yellow"
-                                 style="width:20%">
+                                 style="width:0%">
                             </div>
                         </div>
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-status="RESOLVED">
 
                         <div class="metric-top">
 
                             <span>Resolved</span>
 
-                            <span class="metric-count">
-                                2
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill green"
-                                 style="width:20%">
+                                 style="width:0%">
                             </div>
                         </div>
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-status="CLOSED">
 
                         <div class="metric-top">
 
                             <span>Closed</span>
 
-                            <span class="metric-count">
-                                2
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill grey"
-                                 style="width:20%">
+                                 style="width:0%">
                             </div>
                         </div>
 
@@ -1022,15 +964,13 @@
                         Priority Split
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-priority="CRITICAL">
 
                         <div class="metric-top">
 
                             <span>Critical</span>
 
-                            <span class="metric-count">
-                                0
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
@@ -1042,61 +982,55 @@
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-priority="HIGH">
 
                         <div class="metric-top">
 
                             <span>High</span>
 
-                            <span class="metric-count">
-                                22
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill yellow"
-                                 style="width:75%">
+                                 style="width:0%">
                             </div>
                         </div>
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-priority="MEDIUM">
 
                         <div class="metric-top">
 
                             <span>Medium</span>
 
-                            <span class="metric-count">
-                                3
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill blue"
-                                 style="width:25%">
+                                 style="width:0%">
                             </div>
                         </div>
 
                     </div>
 
-                    <div class="metric">
+                    <div class="metric" data-priority="LOW">
 
                         <div class="metric-top">
 
                             <span>Low</span>
 
-                            <span class="metric-count">
-                                5
-                            </span>
+                            <span class="metric-count">—</span>
 
                         </div>
 
                         <div class="bar">
                             <div class="fill green"
-                                 style="width:35%">
+                                 style="width:0%">
                             </div>
                         </div>
 
@@ -1112,6 +1046,7 @@
 
 </div>
 
+<script src="/js/auth.js"></script>
 <script src="/js/dashboard.js"></script>
 
 </body>

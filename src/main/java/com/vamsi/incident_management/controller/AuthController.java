@@ -35,4 +35,20 @@ public class AuthController {
 
         return Map.of("token", token);
     }
+    // ================= CURRENT USER =================
+    @GetMapping("/me")
+    public Map<String, String> currentUser(
+            Authentication authentication) {
+
+        String role = authentication.getAuthorities()
+                .iterator()
+                .next()
+                .getAuthority()
+                .replaceFirst("^ROLE_", "");
+
+        return Map.of(
+                "username", authentication.getName(),
+                "role", role
+        );
+    }
 }

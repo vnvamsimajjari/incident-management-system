@@ -1,5 +1,7 @@
 package com.vamsi.incident_management.service.impl;
 
+import java.time.LocalDateTime;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -31,7 +33,12 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DashboardStatsResponse getStats() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime start = now.toLocalDate().atStartOfDay();
+        LocalDateTime end = start.plusDays(1);
+
 
         Map<String, Long> statusMap = new HashMap<>();
         Map<String, Long> priorityMap = new HashMap<>();
@@ -46,7 +53,30 @@ public class DashboardServiceImpl implements DashboardService {
             priorityMap.put(row[0].toString(), (Long) row[1]);
         }
 
+        long total = statusMap.values().stream().mapToLong(Long::longValue).sum();
+
+        long opened = incidentRepository.count((root, query, cb) -> cb.and(
+                cb.isFalse(root.get("deleted")),
+                cb.greaterThanOrEqualTo(root.get("createdAt"), start),
+                cb.lessThan(root.get("createdAt"), end)));
+
+        // Match the existing dashboard definition of resolved today.
+        long resolved = incidentRepository.count((root, query, cb) -> cb.and(
+                cb.isFalse(root.get("deleted")),
+                cb.equal(root.get("status"), Status.RESOLVED),
+                cb.greaterThanOrEqualTo(root.get("updatedAt"), start),
+                cb.lessThan(root.get("updatedAt"), end)));
+
+        long breached = incidentRepository.count((root, query, cb) -> cb.and(
+                cb.isFalse(root.get("deleted")),
+                root.get("status").in(Status.OPEN, Status.IN_PROGRESS),
+                cb.or(cb.isTrue(root.get("breached")), cb.lessThan(root.get("dueAt"), now))));
+
         return DashboardStatsResponse.builder()
+                .totalIncidents(total)
+                .openedToday(opened)
+                .resolvedToday(resolved)
+                .breachedIncidents(breached)
                 .byStatus(statusMap)
                 .byPriority(priorityMap)
                 .build();

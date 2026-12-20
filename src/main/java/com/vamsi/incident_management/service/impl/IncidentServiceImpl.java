@@ -32,6 +32,7 @@ public class IncidentServiceImpl implements IncidentService {
 
     // ================= CREATE =================
     @Override
+    @Transactional
     public IncidentResponse createIncident(IncidentRequest request) {
 
         User assignedUser = userRepository.findByUsername(request.getAssignedTo())
